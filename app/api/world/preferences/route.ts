@@ -1,0 +1,5 @@
+import {env} from 'cloudflare:workers';
+import {appUser,sameOrigin} from '@/lib/auth';
+import {loadWorldPreferences,saveWorldPreferences} from '@/lib/world-preferences-store';
+export async function GET(){const user=await appUser();if(!user)return new Response('Unauthorized',{status:401});return Response.json(await loadWorldPreferences(env.DB!,user.userId),{headers:{'Cache-Control':'private, no-store'}});}
+export async function PATCH(request:Request){const user=await appUser();if(!user)return new Response('Unauthorized',{status:401});if(!sameOrigin(request)||!request.headers.get('content-type')?.includes('application/json'))return new Response('Forbidden',{status:403});try{const body=await request.text();if(body.length>5000)throw Error('Zu viele Karteneinstellungen.');await saveWorldPreferences(env.DB!,user.userId,JSON.parse(body));return Response.json({ok:true},{headers:{'Cache-Control':'no-store'}});}catch(e){return Response.json({error:e instanceof Error?e.message:'Speichern fehlgeschlagen.'},{status:400});}}

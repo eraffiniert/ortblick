@@ -1,0 +1,3 @@
+import {readWorldPreferences,worldPreferencePatch} from './world-preferences-model.ts';
+export async function loadWorldPreferences(db:any,user:string){const row=await db.prepare('SELECT payload FROM runtime_state WHERE key=?').bind('world:preferences:'+user).first();return {preferences:readWorldPreferences(row?JSON.parse(row.payload):{}),configured:!!row};}
+export async function saveWorldPreferences(db:any,user:string,value:unknown){const patch=worldPreferencePatch(value);await db.prepare('INSERT INTO runtime_state (key,payload,updated_at) VALUES (?,?,?) ON CONFLICT(key) DO UPDATE SET payload=json_patch(runtime_state.payload,excluded.payload),updated_at=excluded.updated_at').bind('world:preferences:'+user,JSON.stringify(patch),Date.now()).run();}

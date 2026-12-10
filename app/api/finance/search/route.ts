@@ -1,0 +1,2 @@
+import {appUser} from '@/lib/auth';import {searchFinance} from '@/lib/finance/data';
+export async function GET(request:Request){if(!await appUser())return new Response('Unauthorized',{status:401});const q=new URL(request.url).searchParams.get('q')?.trim();if(!q||q.length<1||q.length>100)return Response.json({error:'Suchbegriff fehlt oder ist zu lang.'},{status:400});return Response.json(await searchFinance(q),{headers:{'Cache-Control':'private, no-store'}});}

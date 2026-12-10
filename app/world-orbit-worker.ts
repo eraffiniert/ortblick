@@ -1,0 +1,3 @@
+import {buildOrbitRecords,orbitPositions,nextOrbitPath} from '../lib/orbit-model';
+const context=globalThis as any;let records:ReturnType<typeof buildOrbitRecords>=[],path:ReturnType<typeof nextOrbitPath>=null,lastPath=0;
+context.onmessage=(event:any)=>{const m=event.data;if(m.type==='catalogue')records=buildOrbitRecords(m.elements);const date=new Date(m.time||Date.now()),norad=Number(m.selectedNorad)||null;if(norad!==path?.norad||date.getTime()-lastPath>30000){path=norad?nextOrbitPath(records.find(r=>Number(r.omm.NORAD_CAT_ID)===norad),date):null;lastPath=date.getTime();}context.postMessage({features:orbitPositions(records,date),path});};

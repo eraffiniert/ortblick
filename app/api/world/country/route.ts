@@ -1,0 +1,2 @@
+import {appUser} from '@/lib/auth';import {getWorldCountry} from '@/lib/world';
+export async function GET(request:Request){if(!await appUser())return new Response('Unauthorized',{status:401});const iso=new URL(request.url).searchParams.get('iso')||'';if(!/^[A-Z]{3}$/.test(iso))return new Response('Invalid country',{status:400});try{const r=await getWorldCountry(iso);return Response.json(r,{status:r?200:404,headers:{'Cache-Control':'private, no-store'}});}catch{return Response.json({error:'Britische Quelle derzeit nicht erreichbar.'},{status:502});}}

@@ -1,0 +1,13 @@
+export type Instrument={symbol:string;name:string;kind:'stock'|'etf'|'index';currency?:string;exchange?:string};
+export type Candle={time:number;open:number;high:number;low:number;close:number;volume:number;adjusted?:number};
+export type Quote=Instrument&{price:number;change?:number;changePercent?:number;previousClose?:number;asOf:number;marketState?:string;delay?:number;marketCap?:number;pe?:number;forwardPe?:number;eps?:number;dividendYield?:number;sector?:string;yearHigh?:number;yearLow?:number;nextEarnings?:number};
+export type SourceState={name:string;status:'ok'|'stale'|'error'|'unconfigured'|'unsupported';url:string;fetchedAt?:number|null;asOf?:string;error?:string;note?:string};
+export type PriceData={quote:Quote;candles:Candle[];source:SourceState;priceBasis:string};
+export type Quarter={end:string;currency:string;revenue?:number;netIncome?:number;operatingIncome?:number;grossProfit?:number;eps?:number;operatingCash?:number;capex?:number;freeCash?:number;assets?:number;equity?:number;cash?:number;debt?:number;currentAssets?:number;currentLiabilities?:number;filed?:string;derived?:boolean};
+export type Fundamentals={name?:string;description?:string;sector?:string;industry?:string;country?:string;website?:string;currency?:string;marketCap?:number;pe?:number;forwardPe?:number;priceBook?:number;dividendYield?:number;quarters:Quarter[];annual?:Quarter[];earnings?:{date:string;actual?:number;estimate?:number;surprise?:number}[];source:SourceState;extraSources?:SourceState[]};
+export type AnalystData={period?:string;consensus?:{strongBuy:number;buy:number;hold:number;sell:number;strongSell:number};target?:{mean?:number;median?:number;high?:number;low?:number;currency?:string;updated?:string};actions:{date:string;firm:string;from?:string;to?:string;action?:string}[];sources:SourceState[]};
+export type FundData={name?:string;description?:string;issuer?:string;index?:string;domicile?:string;currency?:string;assets?:number;expenseRatio?:number;yield?:number;inception?:string;distribution?:string;replication?:string;holdings:{symbol?:string;name:string;weight:number}[];sectors:{name:string;weight:number}[];countries:{name:string;weight:number}[];sources:SourceState[]};
+export type MarketQuote=Quote&{weight:number};
+export type FinanceRange='1M'|'3M'|'6M'|'1Y'|'5Y';
+export type MarketPeriod='1d'|'1w'|'1m'|'ytd'|'1y';
+export type Preferences={watchlist:Instrument[];selected:string;range:FinanceRange;overlays:string[];chartType:'line'|'candles';market:'us'|'watchlist';marketPeriod:MarketPeriod};

@@ -1,0 +1,3 @@
+import {appUser} from '@/lib/auth';
+import {getRegionalWeather,regionalWeatherCountries} from '@/lib/world-free';
+export async function GET(request:Request){if(!await appUser())return new Response('Unauthorized',{status:401});const iso=new URL(request.url).searchParams.get('country')||'';if(!iso)return Response.json({countries:regionalWeatherCountries()},{headers:{'Cache-Control':'private, max-age=3600'}});if(!/^[A-Z]{3}$/.test(iso))return Response.json({error:'Ungültiges Land.'},{status:400});return Response.json(await getRegionalWeather(iso),{headers:{'Cache-Control':'private, no-store'}});}

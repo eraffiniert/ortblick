@@ -1,0 +1,4 @@
+import {appUser} from '@/lib/auth';
+import {parseViewport} from '@/lib/world-provider-model';
+import {telemetry} from '@/lib/world-telemetry';
+export async function GET(request:Request){const u=await appUser();if(!u)return new Response('Unauthorized',{status:401});const q=new URL(request.url).searchParams;const kind=q.get('kind')||'';if(!['aircraft','ships','cameras','fires','infrastructure'].includes(kind))return new Response('Invalid layer',{status:400});try{const b=parseViewport(q.get('bbox'));return Response.json(await telemetry(kind,u.userId,b,q.get('country')||undefined,q.get('q')?.slice(0,200)),{headers:{'Cache-Control':'private, no-store'}});}catch{return Response.json({status:'error',data:null,error:'Datenebene konnte nicht abgerufen werden. Zugang und Verbindung prüfen.',fetchedAt:null},{status:502,headers:{'Cache-Control':'no-store'}});}}

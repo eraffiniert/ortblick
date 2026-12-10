@@ -1,0 +1,3 @@
+/* No fetch handler: authenticated pages and private data are never cached here. */
+self.addEventListener('push',event=>{let d={};try{d=event.data?.json()||{};}catch{}event.waitUntil(self.registration.showNotification(d.title||'OrtBlick',{body:d.body||'Eine neue Warnmeldung liegt vor.',icon:'/icon.svg',badge:'/icon.svg',tag:d.tag||'ortblick',data:{url:'/?view=alerts'}}));});
+self.addEventListener('notificationclick',event=>{event.notification.close();event.waitUntil((async()=>{const url=new URL('/?view=alerts',self.location.origin).href;const tabs=await self.clients.matchAll({type:'window',includeUncontrolled:true});for(const c of tabs){if(new URL(c.url).origin===self.location.origin){await c.navigate(url);return c.focus();}}return self.clients.openWindow(url);})());});

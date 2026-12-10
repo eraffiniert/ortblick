@@ -1,0 +1,2 @@
+import {appUser} from '@/lib/auth';import {coordinatesValid} from '@/lib/geo';import {resolveLocation} from '@/lib/geocoding';
+export async function GET(request:Request){if(!await appUser())return new Response('Unauthorized',{status:401});const p=new URL(request.url).searchParams,lat=Number(p.get('lat')),lon=Number(p.get('lon'));if(!p.has('lat')||!p.has('lon')||!coordinatesValid(lat,lon))return Response.json({error:'Ungültige Koordinaten'},{status:400});return Response.json(await resolveLocation(lat,lon));}

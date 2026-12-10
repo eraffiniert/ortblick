@@ -1,0 +1,7 @@
+# Copy to .dev.vars for local development. Never commit .dev.vars.
+# Set your own random 32-byte key encoded as base64url, not a provider API key.
+INTEGRATION_MASTER_KEY=
+
+# Optional Web Push configuration. Leave empty unless enabling Web Push.
+VAPID_PUBLIC_KEY=
+VAPID_PRIVATE_KEY=

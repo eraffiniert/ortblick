@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {cameraFavoriteSchema} from '../lib/camera-favorite-model.ts';
+const camera={id:'windy:1',title:'Rhein',source:'Windy',coordinates:[6.96,50.94],payload:{id:'windy:1',kind:'cameras',title:'Rhein',url:'https://example.com/camera',image:'https://example.com/preview.jpg'}};
+test('camera bookmark keeps position and detail snapshot while dropping unrelated fields',()=>{const x=cameraFavoriteSchema.parse({...camera,secret:'never',payload:{...camera.payload,token:'never'}});assert.deepEqual(x,camera);});
+test('bookmarks reject unsafe URLs, invalid positions and non-camera payloads',()=>{for(const x of [{...camera,coordinates:[190,51]},{...camera,payload:{...camera.payload,url:'javascript:alert(1)'}},{...camera,payload:{...camera.payload,kind:'ships'}}])assert.equal(cameraFavoriteSchema.safeParse(x).success,false);});

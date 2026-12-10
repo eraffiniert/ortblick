@@ -1,0 +1,14 @@
+'use client';
+import {useEffect,useRef,useState} from 'react';
+import {buildOrbitRecords,orbitPositions,nextOrbitPath} from '@/lib/orbit-model';
+export function useSatellites(enabled:boolean,selectedNorad:number|null=null){const [data,setData]=useState<any>({status:'idle',data:{features:[]},note:''}),selection=useRef(selectedNorad);selection.current=selectedNorad;
+ useEffect(()=>{if(!enabled)return;const controller=new AbortController();let closed=false,records:ReturnType<typeof buildOrbitRecords>=[],recheck:ReturnType<typeof setTimeout>,worker:Worker|null=null,working=false,fallback=false,lastPath=0,path:ReturnType<typeof nextOrbitPath>=null;
+  const receive=(result:any)=>{working=false;if(!closed)setData((old:any)=>({...old,data:{...old.data,...result}}));};
+  const tick=()=>{if(closed||working||document.visibilityState!=='visible')return;if(worker){working=true;worker.postMessage({type:'tick',time:Date.now(),selectedNorad:selection.current});}else if(fallback&&records.length){const now=Date.now();if(path?.norad!==selection.current||now-lastPath>30000){path=nextOrbitPath(records.find(r=>Number(r.omm.NORAD_CAT_ID)===selection.current));lastPath=now;}receive({features:orbitPositions(records),path});}};
+  const load=async()=>{try{const r=await fetch('/api/world/satellites',{signal:controller.signal,cache:'no-store'});if(!r.ok)throw Error();const d=await r.json() as any;if(closed)return;setData((old:any)=>({...old,status:d.sources.every((s:any)=>s.status==='ok')?'ok':d.elements.length?'stale':'error',fetchedAt:d.sources[0]?.fetchedAt,catalogueCount:d.catalogueCount||d.elements.length,sources:d.sources,note:d.note,error:d.sources.filter((s:any)=>s.error).map((s:any)=>s.error).join(' · ')}));
+   if(!worker&&!fallback){try{worker=new Worker(new URL('./world-orbit-worker.ts',import.meta.url),{type:'module'});worker.onmessage=e=>receive(e.data);worker.onerror=()=>{worker?.terminate();worker=null;working=false;setData((old:any)=>({...old,status:'error',error:'Die lokale Bahnberechnung konnte nicht gestartet werden. Seite erneut laden.'}));};}catch{fallback=true;}}
+   if(worker){working=true;worker.postMessage({type:'catalogue',elements:d.elements,time:Date.now(),selectedNorad:selection.current});}else{records=buildOrbitRecords(d.elements);tick();}if(d.sources.some((s:any)=>s.refreshing))recheck=setTimeout(load,5000);
+  }catch{if(!closed)setData((old:any)=>({...old,status:'error',error:'Bahnkatalog derzeit nicht erreichbar.'}));}};
+  load();const timer=setInterval(tick,1000),refresh=setInterval(load,7200000);document.addEventListener('visibilitychange',tick);return()=>{closed=true;controller.abort();worker?.terminate();clearInterval(timer);clearInterval(refresh);clearTimeout(recheck);document.removeEventListener('visibilitychange',tick);};
+ },[enabled]);return data;
+}

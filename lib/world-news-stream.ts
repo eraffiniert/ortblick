@@ -1,0 +1,4 @@
+import {deferWork} from './background-work';
+import {getHeadlines} from './world-news';
+import type {NewsScope} from './world-news-model';
+export function newsStream(scope:NewsScope,user?:string){let closed=false;const encoder=new TextEncoder();const stream=new ReadableStream<Uint8Array>({start(controller){const send=(value:any)=>{if(!closed)controller.enqueue(encoder.encode(JSON.stringify(value)+'\n'));};const work=getHeadlines(scope,{user,onUpdate:send}).then(()=>{if(!closed){closed=true;controller.close();}}).catch(()=>{if(!closed){send({error:'Nachrichtenaktualisierung konnte nicht abgeschlossen werden.'});closed=true;controller.close();}});deferWork(work);},cancel(){closed=true;}});return new Response(stream,{headers:{'Content-Type':'application/x-ndjson; charset=utf-8','Cache-Control':'private, no-store, no-transform','X-Accel-Buffering':'no'}});}

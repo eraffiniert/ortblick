@@ -1,0 +1,6 @@
+import {getAdministrativeRegions} from './world-regions';
+import {electionCatalogue} from './world-elections';
+import {electionScope} from './election-scope';
+import {matchElectionRegion} from './election-geometry';
+import {cached} from './cache';
+export async function electionAreas(country:string){return cached('world:election-areas:v1:'+country,21600000,'geoBoundaries · Wahlgebietszuordnung','https://www.geoboundaries.org',async()=>{const [wd,calendar,regions]=await Promise.all([electionCatalogue('wikidata'),electionCatalogue('calendar'),getAdministrativeRegions(country)]);if(!regions?.data)throw Error('Verwaltungsgrenzen derzeit nicht verfügbar.');const selected=[...wd.items,...calendar.items].filter(e=>e.country===country&&electionScope(e)==='regional'),shapes=new Map<string,any>();for(const e of selected){const f=matchElectionRegion(e,regions.data.features);if(!f)continue;const key=String(f.id);if(!shapes.has(key))shapes.set(key,{...f,properties:{...f.properties,electionIds:[]}});shapes.get(key).properties.electionIds.push(e.id);}return {type:'FeatureCollection',features:[...shapes.values()],mapped:selected.filter(e=>[...shapes.values()].some(f=>f.properties.electionIds.includes(e.id))).length,unmapped:selected.filter(e=>![...shapes.values()].some(f=>f.properties.electionIds.includes(e.id))).length,metadata:regions.data.metadata};});}
